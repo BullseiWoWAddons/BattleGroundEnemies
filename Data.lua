@@ -130,11 +130,25 @@ Data.DebuffTypes = {
 	}
 
 }
+
+-- DebuffTypeColor is no longer available in every Classic client. Prefer the
+-- legacy table when present, then the newer global color constants, and keep
+-- local fallbacks so Data.lua can always finish loading.
+local LegacyDebuffTypeColor = DebuffTypeColor or {}
+Data.DebuffTypeColor = {
+	none = LegacyDebuffTypeColor.none or DEBUFF_TYPE_NONE_COLOR or {r = 0.8, g = 0, b = 0},
+	Magic = LegacyDebuffTypeColor.Magic or DEBUFF_TYPE_MAGIC_COLOR or {r = 0.2, g = 0.6, b = 1},
+	Curse = LegacyDebuffTypeColor.Curse or DEBUFF_TYPE_CURSE_COLOR or {r = 0.6, g = 0, b = 1},
+	Disease = LegacyDebuffTypeColor.Disease or DEBUFF_TYPE_DISEASE_COLOR or {r = 0.6, g = 0.4, b = 0},
+	Poison = LegacyDebuffTypeColor.Poison or DEBUFF_TYPE_POISON_COLOR or {r = 0, g = 0.6, b = 0},
+	Bleed = LegacyDebuffTypeColor.Bleed or DEBUFF_TYPE_BLEED_COLOR or {r = 0.6, g = 0, b = 0.1},
+}
+
 Data.RandomDebuffType =  {} -- for testmode
 
 do
 	local i = 1
-	for engName, color in pairs(DebuffTypeColor) do
+	for engName in pairs(Data.DebuffTypeColor) do
 		Data.RandomDebuffType[i] = engName
 		i = i + 1
 	end

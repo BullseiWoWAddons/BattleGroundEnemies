@@ -426,8 +426,18 @@ local priorityDebuffs = BattleGroundEnemies:NewButtonModule({
 })
 
 local function createNewAuraFrame(playerButton, container)
-	local childFrame = CreateFrame('Button', nil, container, "CompactAuraTemplate")
-	BattleGroundEnemies.AttachCooldownSettings(childFrame.cooldown)
+	-- CompactAuraTemplate was removed from newer Classic clients. Build the
+	-- three regions the addon used from that template directly.
+	local childFrame = CreateFrame('Button', nil, container)
+	childFrame.icon = childFrame:CreateTexture(nil, "BACKGROUND")
+	childFrame.icon:SetAllPoints()
+
+	childFrame.count = childFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	childFrame.count:SetPoint("BOTTOMRIGHT", 1, 0)
+	childFrame.count:SetJustifyH("RIGHT")
+	childFrame.count:SetJustifyV("BOTTOM")
+
+	childFrame.cooldown = BattleGroundEnemies.MyCreateCooldown(childFrame)
 	if container.filter == "HARMFUL" then
 		--add debufftype border
 		childFrame.border = childFrame:CreateTexture(nil, "OVERLAY")
@@ -523,9 +533,9 @@ local function setupAuraFrame(container, auraFrame, auraDetails)
 		local debuffType = auraDetails.dispelName
 		local color
 		if debuffType then
-			color = DebuffTypeColor[debuffType] or DebuffTypeColor["none"]
+			color = Data.DebuffTypeColor[debuffType] or Data.DebuffTypeColor["none"]
 		else
-			color = DebuffTypeColor["none"]
+			color = Data.DebuffTypeColor["none"]
 		end
 		auraFrame.border:SetVertexColor(color.r, color.g, color.b)
 
